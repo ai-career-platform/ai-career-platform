@@ -130,13 +130,16 @@ def _permit(approval, purpose, url, calls, now, discovered_from=None):
 
 
 def fetch_pages(urls=None, *, list_url=None, limit=10, approval=None, purpose=None, now=None, before_request=None,
-                skip=None):
+                skip=None, metrics=None):
     """One optional public search page, then at most ten explicit detail URLs.
 
     T61 gate: ``approval`` (SourceApproval) and ``purpose`` must admit every URL before it is
     requested; robots.txt is the one compliance request counted in the budget, not a target.
     ``skip(url) -> bool`` (#368) drops a detail URL *before* its request (for example a posting
     another keyword already fetched in the same night). It never adds URLs or requests.
+    ``metrics`` (#368), when a dict is given, receives the list/detail stage counts:
+    ``list_seen``, ``list_unique``, ``detail_skipped_duplicate`` and ``detail_fetched``.
+    They are observation only and never change which URLs are requested.
     """
     if type(limit) is not int or not 1 <= limit <= 10:
         raise ValueError('limit must be between 1 and 10')
@@ -165,24 +168,44 @@ def fetch_pages(urls=None, *, list_url=None, limit=10, approval=None, purpose=No
         raise FetchBlocked('INVALID_ROBOTS_RESPONSE')
     robots.parse(robots_text.splitlines())
     if list_url:
-        urls = parse_jobkorea_list_html(_fetch_allowed(list_url, robots, before_request), limit=limit)
+        urls = parse_jobkorea_list_html(_fetch_allowed(list_url, robots, before_request), limit=limit,
+                                        metrics=metrics)
         if not urls:
             raise FetchError('NO_POSTING_LINKS')
         for url in urls:
             # Each discovered link is checked on its own; an approved search page does not
             # approve its links wholesale (exact listing, or the approval's bounded discovery scope).
             _permit(approval, purpose, url, calls, now, discovered_from=list_url)
-    for url in dict.fromkeys(urls):
+    candidates = list(dict.fromkeys(urls))
+    if metrics is not None:
+        # The explicit-URL path has no list stage; report the given URLs so the two
+        # list_* keys are always present once a fetch has started.
+        metrics.setdefault('list_seen', len(urls))
+        metrics.setdefault('list_unique', len(candidates))
+        metrics['detail_skipped_duplicate'] = 0
+        metrics['detail_fetched'] = 0
+    for url in candidates:
         if skip is not None and skip(url):
+            if metrics is not None:
+                metrics['detail_skipped_duplicate'] += 1
             continue
         try:
-            yield url, _fetch_allowed(url, robots, before_request)
+            html = _fetch_allowed(url, robots, before_request)
         except FetchBlocked:
-            raise
+            raise  # blocked before the request: not a detail fetch
         except FetchError as exc:
+            if metrics is not None:
+                metrics['detail_fetched'] += 1
             yield url, exc
+            continue
         except OSError:
+            if metrics is not None:
+                metrics['detail_fetched'] += 1
             yield url, FetchError('NETWORK_ERROR')
+            continue
+        if metrics is not None:
+            metrics['detail_fetched'] += 1
+        yield url, html
 
 
 def import_pages(pages, store, *, live=False):
