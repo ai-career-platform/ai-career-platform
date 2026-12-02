@@ -260,11 +260,16 @@ class NightStore:
         return job_id
 
     def finish(self, job_id, outcome, report, error_code, http_requests):
+        # #368 list/detail metrics come from the fetch stage; a job blocked before the list
+        # page has none, and those columns then stay NULL rather than reading as a real 0.
         self.connection.execute("""UPDATE crawler_training.night_job_results SET outcome=%s,
             ended_at=now(),http_requests=%s,fetched=%s,inserted=%s,updated=%s,unchanged=%s,
-            duplicates=%s,failed=%s,error_code=%s WHERE job_id=%s AND outcome='RUNNING'""",
+            duplicates=%s,failed=%s,error_code=%s,list_seen=%s,list_unique=%s,
+            detail_skipped_duplicate=%s,detail_fetched=%s WHERE job_id=%s AND outcome='RUNNING'""",
             (outcome, http_requests, report.get('fetched'), report.get('inserted'), report.get('updated'),
-             report.get('unchanged'), report.get('duplicates'), report.get('invalid'), error_code, job_id))
+             report.get('unchanged'), report.get('duplicates'), report.get('invalid'), error_code,
+             report.get('list_seen'), report.get('list_unique'), report.get('detail_skipped_duplicate'),
+             report.get('detail_fetched'), job_id))
 
     def mark_notified(self, job_id):
         return self.connection.execute("""UPDATE crawler_training.night_job_results
@@ -289,6 +294,9 @@ def _outcome(report):
     if report['invalid'] and not ok:
         return 'FAILED', failure_code(report)
     return ('PARTIAL' if report['invalid'] else 'SUCCEEDED'), None
+
+
+METRIC_KEYS = ('list_seen', 'list_unique', 'detail_skipped_duplicate', 'detail_fetched')  # #368
 
 
 def skip_fetched_tonight(seen_tonight, skipped):
@@ -330,13 +338,17 @@ def run_job(store, choice, night_date, *, approval=None, fetcher=fetch_pages, no
             counter[0] += 1
         skipped = []
         skip = skip_fetched_tonight(store.fetched_tonight(night_date), skipped)
+        metrics = {}  # #368 list/detail stage counts, filled by the fetcher while it runs
         pages = fetcher(list_url=search_url(choice.keyword), limit=DETAIL_LIMIT, approval=approval,
-                        purpose=PURPOSE, before_request=before_request, skip=skip)
+                        purpose=PURPOSE, before_request=before_request, skip=skip, metrics=metrics)
         report = import_pages(_bounded(pages, deadline, counter, count_requests=False), recorder, live=True)
         # fetched = detail pages actually processed; duplicates = same-page repeats + postings
         # skipped before their detail request because they were already fetched tonight.
         report['fetched'] = report['inserted'] + report['updated'] + report['unchanged'] + report['duplicates'] + report['invalid']
         report['duplicates'] += len(skipped)
+        # #368: keep the separable parts next to the combined `duplicates`, so a later run can
+        # tell same-batch repetition from the cross-keyword skip without re-reading logs.
+        report.update({k: metrics[k] for k in METRIC_KEYS if k in metrics})
         outcome, error = _outcome(report)
         for source_code, external_id in dict.fromkeys(recorder.keys + skipped):
             keywords.record_discovery(choice.keyword_id, source_code, external_id)

@@ -27,6 +27,9 @@ class _PostingLinkCollector(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.limit = limit
         self.urls = []
+        # #368 metric: canonical detail links the page offered inside the scope we examine,
+        # counted before the uniqueness filter. seen - len(urls) is same-page repetition.
+        self.seen = 0
 
     def handle_starttag(self, tag, attrs):
         if tag.lower() != 'a' or len(self.urls) >= self.limit:
@@ -41,19 +44,27 @@ class _PostingLinkCollector(HTMLParser):
             identifier = _source_id(candidate)
         except (ValueError, HtmlPostingError):
             return
+        self.seen += 1
         url = 'https://www.jobkorea.co.kr/Recruit/GI_Read/' + identifier
         if url not in self.urls:
             self.urls.append(url)
 
 
-def parse_jobkorea_list_html(html: str, *, limit: int = 10) -> list[str]:
-    """Extract only explicit detail links, in document order; no HTTP requests."""
+def parse_jobkorea_list_html(html: str, *, limit: int = 10, metrics: dict | None = None) -> list[str]:
+    """Extract only explicit detail links, in document order; no HTTP requests.
+
+    ``metrics`` (#368), when given, receives ``list_seen`` and ``list_unique`` for the examined
+    scope. It is written only on success, so a caller never reads counts from a failed parse.
+    """
     if type(limit) is not int or not 1 <= limit <= 10:
         raise ValueError('limit must be between 1 and 10')
     if not isinstance(html, str) or not html.strip() or len(html) > 2_000_000:
         raise HtmlPostingError('Invalid offline list HTML input')
     reader = _PostingLinkCollector(limit)
     reader.feed(html)
+    if metrics is not None:
+        metrics['list_seen'] = reader.seen
+        metrics['list_unique'] = len(reader.urls)
     return reader.urls
 
 

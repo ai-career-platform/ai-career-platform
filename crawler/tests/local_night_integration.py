@@ -305,6 +305,140 @@ class NightIntegrationTests(unittest.TestCase):
             WHERE source_code='jobkorea_live' AND external_posting_id=%s""", (str(self.ids[0]),)).fetchone()
         self.assertEqual(stored, ('2026-11-20', 'published'))
 
+    # ---------------------------------------------------------------- #368
+    def links(self, *hrefs):
+        return ''.join(f'<a href="{h}">p</a>' for h in hrefs)
+
+    def test_dedupe_metrics_are_recorded_per_job(self):
+        """#368 requirement 5: the list/detail before-after counts are stored, not only logged."""
+        notify = lambda *a, **k: 200
+        detail = page(self.ids[0])[0]
+        # The page offers the same posting three times (plain, tracking query, different case)
+        # plus one new posting. Only two detail requests can follow.
+        listing = self.links(detail, detail + '?Oem_Code=C1', detail.replace('GI_Read', 'gi_read'),
+                             page(self.ids[1])[0])
+        gate, get_patch, sleep_patch = self.mocked_http(
+            [ROBOTS, listing, page(self.ids[0])[1], page(self.ids[1])[1]], discover=nc.DETAIL_LIMIT)
+        with get_patch, sleep_patch:
+            first = nc.run_night_step(self.connection, now=self.at(5), notify=notify, **gate)
+        row = self.result(first['job_id'])
+        self.assertEqual((row['list_seen'], row['list_unique'], row['detail_skipped_duplicate'],
+                          row['detail_fetched'], row['inserted']), (4, 2, 0, 2, 2))
+
+        # Second keyword: ids[0] was already fetched tonight, ids[2] is new.
+        listing = self.links(page(self.ids[0])[0], page(self.ids[2])[0])
+        gate, get_patch, sleep_patch = self.mocked_http([ROBOTS, listing, page(self.ids[2])[1]],
+                                                        discover=nc.DETAIL_LIMIT)
+        with get_patch, sleep_patch:
+            second = nc.run_night_step(self.connection, now=self.at(65), notify=notify, **gate)
+        row = self.result(second['job_id'])
+        self.assertEqual((row['list_seen'], row['list_unique'], row['detail_skipped_duplicate'],
+                          row['detail_fetched'], row['inserted'], row['duplicates']), (2, 2, 1, 1, 1, 1))
+        # `duplicates` keeps its combined meaning; detail_skipped_duplicate is the separable part.
+
+    def test_a_job_blocked_before_the_list_page_leaves_the_metrics_null(self):
+        """A NULL column must not be readable as a measured zero."""
+        result = self.step(5, None, error=FetchBlocked('HTTP_429', http_status=429))
+        row = self.result(result['job_id'])
+        self.assertEqual(row['outcome'], 'FAILED')
+        self.assertEqual([row[k] for k in nc.METRIC_KEYS], [None, None, None, None])
+
+    def test_a_list_link_without_a_parseable_id_is_neither_skipped_nor_stored(self):
+        """#368 완료 기준: ID 미존재. A non-canonical link is dropped by the parser, so it is
+        never requested, never counted as a duplicate skip and never stored."""
+        notify = lambda *a, **k: 200
+        listing = self.links('https://www.jobkorea.co.kr/Recruit/GI_Read/',          # no id
+                             'https://www.jobkorea.co.kr/Recruit/GI_Read/abc',      # non-numeric
+                             page(self.ids[0])[0])
+        gate, get_patch, sleep_patch = self.mocked_http([ROBOTS, listing, page(self.ids[0])[1]],
+                                                        discover=nc.DETAIL_LIMIT)
+        with get_patch as get, sleep_patch:
+            result = nc.run_night_step(self.connection, now=self.at(5), notify=notify, **gate)
+        self.assertEqual([c.args[0] for c in get.call_args_list],
+                         ['https://www.jobkorea.co.kr/robots.txt', nc.search_url(nc.NIGHT_KEYWORDS[0]),
+                          page(self.ids[0])[0]])
+        row = self.result(result['job_id'])
+        self.assertEqual((row['list_seen'], row['list_unique'], row['detail_skipped_duplicate'],
+                          row['detail_fetched'], row['inserted'], row['duplicates'], row['failed']),
+                         (1, 1, 0, 1, 1, 0, 0))
+
+    def test_the_same_id_reused_with_new_content_updates_the_single_row(self):
+        """#368 완료 기준: ID 재사용. The (source_code, external_posting_id) key keeps one row,
+        and a later night still fetches it, so a content change is detected."""
+        first = self.step(5, [page(self.ids[0])])
+        self.assertEqual(self.result(first['job_id'])['inserted'], 1)
+        url, html = page(self.ids[0], title_suffix='[개정] ')
+        second = self.step(65, [(url, html)])
+        row = self.result(second['job_id'])
+        self.assertEqual((row['inserted'], row['updated'], row['unchanged']), (0, 1, 0))
+        rows = self.connection.execute("""SELECT count(*), max(payload->>'title') FROM crawler_training.postings
+            WHERE source_code='jobkorea_live' AND external_posting_id=%s""", (str(self.ids[0]),)).fetchone()
+        self.assertEqual(rows[0], 1)
+        self.assertTrue(rows[1].startswith('[개정]'), rows[1])
+
+    def test_a_different_url_form_for_one_id_does_not_create_a_second_row(self):
+        """#368 완료 기준: URL 변경. Identity is the canonical id, not the URL string. The list
+        parser strips tracking query and normalises the path, so a changed URL form for a known
+        posting is the same row — one posting, counted as unchanged, no second row."""
+        notify = lambda *a, **k: 200
+        detail = page(self.ids[0])[0]
+        gate, get_patch, sleep_patch = self.mocked_http(
+            [ROBOTS, self.links(detail), page(self.ids[0])[1]], discover=nc.DETAIL_LIMIT)
+        with get_patch, sleep_patch:
+            first = nc.run_night_step(self.connection, now=self.at(5), notify=notify, **gate)
+        self.assertEqual(self.result(first['job_id'])['inserted'], 1)
+        # Next keyword, same posting offered with a tracking query and a different path case.
+        listing = self.links(detail + '?Oem_Code=C1&PageGbn=ST', detail.replace('GI_Read', 'gi_read'))
+        gate, get_patch, sleep_patch = self.mocked_http([ROBOTS, listing, page(self.ids[0])[1]],
+                                                        discover=nc.DETAIL_LIMIT)
+        with get_patch as get, sleep_patch:
+            second = nc.run_night_step(self.connection, now=self.at(65), notify=notify, **gate)
+        # Both URL forms collapsed to one canonical candidate (list_seen 2 -> list_unique 1), and
+        # that candidate is the posting the first keyword already fetched tonight, so no detail
+        # request follows and no second row can be created.
+        self.assertEqual([c.args[0] for c in get.call_args_list],
+                         ['https://www.jobkorea.co.kr/robots.txt', nc.search_url(nc.NIGHT_KEYWORDS[1])])
+        row = self.result(second['job_id'])
+        self.assertEqual((row['list_seen'], row['list_unique'], row['detail_skipped_duplicate'],
+                          row['detail_fetched'], row['inserted'], row['failed']), (2, 1, 1, 0, 0, 0))
+        stored = self.connection.execute("""SELECT count(*) FROM crawler_training.postings
+            WHERE source_code='jobkorea_live' AND external_posting_id=%s""", (str(self.ids[0]),)).fetchone()[0]
+        self.assertEqual(stored, 1)
+
+    def test_a_non_canonical_detail_url_is_rejected_visibly_not_stored_twice(self):
+        """The strict detail-URL parser is the backstop behind the list canonicalisation: a URL
+        the list stage could never produce is counted invalid rather than silently accepted."""
+        first = self.step(5, [page(self.ids[0])])
+        self.assertEqual(self.result(first['job_id'])['inserted'], 1)
+        url, html = page(self.ids[0])
+        second = self.step(65, [(url + '?Oem_Code=C1', html)])
+        row = self.result(second['job_id'])
+        self.assertEqual((row['inserted'], row['updated'], row['unchanged'], row['failed']), (0, 0, 0, 1))
+        stored = self.connection.execute("""SELECT count(*) FROM crawler_training.postings
+            WHERE source_code='jobkorea_live' AND external_posting_id=%s""", (str(self.ids[0]),)).fetchone()[0]
+        self.assertEqual(stored, 1)
+
+    def test_a_second_concurrent_night_job_cannot_start(self):
+        """#368 완료 기준: 동시 실행. The single-RUNNING unique index is the real guard, so a
+        racing process is refused instead of double-fetching the same keyword."""
+        first = self.step(5, [page(self.ids[0])])
+        self.assertEqual(self.result(first['job_id'])['outcome'], 'SUCCEEDED')
+        # Re-open the finished row as RUNNING, then prove a new start is refused while it is.
+        self.connection.execute("""UPDATE crawler_training.night_job_results
+            SET outcome='RUNNING', ended_at=NULL WHERE job_id=%s""", (first['job_id'],))
+        try:
+            with self.assertRaises(Exception):
+                self.connection.execute("""INSERT INTO crawler_training.night_job_results
+                    (job_id,keyword_id,night_date,attempt,mode)
+                    SELECT job_id,keyword_id,night_date,2,'live' FROM crawler_training.night_job_results
+                    WHERE job_id=%s""", (first['job_id'],))
+        finally:
+            self.connection.execute("""UPDATE crawler_training.night_job_results
+                SET outcome='SUCCEEDED', ended_at=now() WHERE job_id=%s""", (first['job_id'],))
+        running = self.connection.execute("""SELECT count(*) FROM crawler_training.night_job_results
+            WHERE night_date=%s AND outcome='RUNNING'""", (self.night,)).fetchone()[0]
+        self.assertEqual(running, 0)
+
 
 if __name__ == '__main__':
     unittest.main()

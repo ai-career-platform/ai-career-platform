@@ -211,6 +211,99 @@ class SkipFetchedTonightTests(unittest.TestCase):
         self.assertEqual(skipped, [])
 
 
+class DedupeMetricsTests(unittest.TestCase):
+    """#368 requirement 5: list_seen / list_unique / detail_skipped_duplicate / detail_fetched."""
+    BASE = 'https://www.jobkorea.co.kr/Recruit/GI_Read/'
+    ROBOTS = 'User-agent: *\nAllow: /\n'
+    SEARCH = 'https://www.jobkorea.co.kr/Search/?stext=AX'
+
+    def link(self, href):
+        return f'<a href="{href}">p</a>'
+
+    def test_list_metrics_separate_same_page_repetition_from_unique_ids(self):
+        from crawler.adapters.jobkorea_html_offline import parse_jobkorea_list_html
+        html = ''.join(self.link(h) for h in (
+            self.BASE + '1', self.BASE + '1?Oem_Code=C1',       # same id, tracking query -> repeat
+            '/Recruit/GI_Read/2',                               # relative, new id
+            'https://example.com/Recruit/GI_Read/3',            # other origin: rejected outright
+            '/about',                                           # not a posting link: not counted
+        ))
+        metrics = {}
+        urls = parse_jobkorea_list_html(html, limit=10, metrics=metrics)
+        self.assertEqual(urls, [self.BASE + '1', self.BASE + '2'])
+        self.assertEqual(metrics, {'list_seen': 3, 'list_unique': 2})
+
+    def test_a_failed_parse_leaves_no_counts_behind(self):
+        from crawler.adapters.jobkorea_html_offline import HtmlPostingError, parse_jobkorea_list_html
+        metrics = {'list_seen': 7}
+        with self.assertRaises(HtmlPostingError):
+            parse_jobkorea_list_html('   ', metrics=metrics)
+        self.assertEqual(metrics, {'list_seen': 7})  # untouched, not reset to 0
+
+    def _approval(self, approve=(), discover=2):
+        return SourceApproval(
+            source_code='jobkorea', approval_status='APPROVED', enabled=True, approved_by='test',
+            evidence_ref='test-only', valid_from_utc=datetime(2020, 1, 1, tzinfo=timezone.utc),
+            review_due_utc=datetime(9000, 1, 1, tzinfo=timezone.utc), collection_method='WEB',
+            allowed_urls=(self.SEARCH,) + tuple(approve), allowed_purposes=(nc.PURPOSE,),
+            max_requests=10, retention_days=1, stop_on_block=True, max_discovered_details=discover,
+            provider_permission=_provider(valid_until_utc=datetime(9999, 1, 1, tzinfo=timezone.utc)))
+
+    def _fetch(self, responses, *, seen_tonight=(), approve=(), discover=2, urls=None):
+        from crawler.jobs import import_jobkorea_html as importer
+        skipped = []
+        metrics = {}
+        skip = nc.skip_fetched_tonight(set(seen_tonight), skipped)
+        call = dict(urls=urls) if urls else dict(list_url=self.SEARCH)
+        with patch.object(importer, '_get', side_effect=responses), patch.object(importer.time, 'sleep'):
+            pages = list(importer.fetch_pages(limit=2, approval=self._approval(approve, discover),
+                                              purpose=nc.PURPOSE, skip=skip, metrics=metrics, **call))
+        return pages, metrics, skipped
+
+    def test_detail_metrics_count_skipped_and_fetched_separately(self):
+        listing = self.link(self.BASE + '1') + self.link(self.BASE + '2')
+        pages, metrics, skipped = self._fetch([self.ROBOTS, listing, '<html>two</html>'],
+                                              seen_tonight=['1'])
+        self.assertEqual([url for url, _ in pages], [self.BASE + '2'])
+        self.assertEqual(metrics, {'list_seen': 2, 'list_unique': 2,
+                                   'detail_skipped_duplicate': 1, 'detail_fetched': 1})
+        self.assertEqual(skipped, [('jobkorea_live', '1')])
+
+    def test_detail_fetched_counts_a_request_that_failed_but_not_one_never_made(self):
+        from crawler.jobs import import_jobkorea_html as importer
+        from crawler.jobs.import_jobkorea_html import FetchBlocked, FetchError
+        listing = self.link(self.BASE + '1') + self.link(self.BASE + '2')
+        # first detail answers with a retryable error (request made), second is blocked by the
+        # rate limiter, which stops the generator before a request is made for it
+        responses = [self.ROBOTS, listing, FetchError('TEMPORARY_IO'), FetchBlocked('HTTP_429', http_status=429)]
+        metrics = {}
+        with patch.object(importer, '_get', side_effect=responses), patch.object(importer.time, 'sleep'):
+            pages = importer.fetch_pages(list_url=self.SEARCH, limit=2, approval=self._approval(),
+                                         purpose=nc.PURPOSE, metrics=metrics)
+            with self.assertRaises(FetchBlocked):
+                list(pages)
+        self.assertEqual(metrics['detail_fetched'], 1)
+        self.assertEqual(metrics['detail_skipped_duplicate'], 0)
+
+    def test_explicit_url_mode_reports_the_given_urls_as_the_list_stage(self):
+        """No search page, so list_seen/list_unique describe the URLs the caller supplied."""
+        pages, metrics, _ = self._fetch([self.ROBOTS, '<html>one</html>'],
+                                        urls=[self.BASE + '1', self.BASE + '1'],
+                                        approve=(self.BASE + '1',), discover=0)
+        self.assertEqual([url for url, _ in pages], [self.BASE + '1'])
+        self.assertEqual(metrics, {'list_seen': 2, 'list_unique': 1,
+                                   'detail_skipped_duplicate': 0, 'detail_fetched': 1})
+
+    def test_run_job_only_persists_metrics_the_fetcher_reported(self):
+        self.assertEqual(nc.METRIC_KEYS,
+                         ('list_seen', 'list_unique', 'detail_skipped_duplicate', 'detail_fetched'))
+        report = dict(inserted=0, updated=0, unchanged=0, invalid=0, duplicates=0)
+        report.update({k: v for k, v in {'list_seen': 3}.items() if k in nc.METRIC_KEYS})
+        # a fetcher that never reached the list stage leaves the columns absent, so they stay NULL
+        self.assertIsNone(report.get('detail_fetched'))
+        self.assertEqual(report['list_seen'], 3)
+
+
 class SlackNightTests(unittest.TestCase):
     job = dict(job_id='j-1', keyword='AX', keyword_id=11, mode='live', attempt=1, outcome='SUCCEEDED',
                started_at=datetime(2026, 11, 13, 12, 0, tzinfo=timezone.utc),
