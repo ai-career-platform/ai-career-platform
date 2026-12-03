@@ -16,6 +16,12 @@ const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 
 const BASE = process.env.E2E_BASE_URL || 'http://127.0.0.1:5173';
+// The Staging/GCP deployment serves the app under /career/, so every same-origin path carries
+// that prefix. Compare paths relative to the base so one harness run works against both a
+// root-mounted local build and a based deployment, with no rewriting of the app's requests.
+const BASE_PATH = new URL(BASE).pathname.replace(/\/+$/, '');
+const rel = (pathname) =>
+  BASE_PATH && pathname.startsWith(`${BASE_PATH}/`) ? pathname.slice(BASE_PATH.length) : pathname;
 const TIERS = new Set((process.env.E2E_TIERS || 'R,H').split(',').map((t) => t.trim()));
 const READONLY = process.env.E2E_READONLY === '1';
 const SEEKER = process.env.E2E_SEEKER;
@@ -39,7 +45,7 @@ function watch(page) {
   page.on('console', (m) => { if (m.type() === 'error' && !m.text().startsWith('Failed to load resource')) log.console.push(m.text().slice(0, 200)); });
   page.on('pageerror', (e) => log.console.push(String(e).slice(0, 200)));
   page.on('requestfailed', (r) => {
-    const path = new URL(r.url()).pathname;
+    const path = rel(new URL(r.url()).pathname);
     if (READONLY && r.method() === 'POST' && path === '/api/v1/auth/refresh') return;   // blocked by the guard on purpose
     const aborted = r.failure()?.errorText.includes('ERR_ABORTED');
     // GETs cancelled by the app itself (AbortSignal when the query changes) are normal; the guard only aborts non-GET.
@@ -49,10 +55,11 @@ function watch(page) {
   page.on('response', (r) => {
     const u = new URL(r.url());
     if (u.origin !== new URL(BASE).origin) log.failed.push(`EXTERNAL ${u.origin}`);
-    if (u.pathname.startsWith('/api/')) log.api.push(`${r.request().method()} ${u.pathname} ${r.status()}`);
+    const path = rel(u.pathname);
+    if (path.startsWith('/api/')) log.api.push(`${r.request().method()} ${path} ${r.status()}`);
     // Evidence: every same-origin request with method, URL (query kept, no credentials) and status.
     log.requests.push(`${r.request().method()} ${u.pathname}${u.search} ${r.status()}`);
-    if (r.status() >= 500) log.server.push(`${r.request().method()} ${u.pathname} ${r.status()}`);
+    if (r.status() >= 500) log.server.push(`${r.request().method()} ${path} ${r.status()}`);
   });
   return log;
 }
@@ -61,7 +68,7 @@ async function guard(page, log) {
   await page.route('**/*', (route) => {
     const m = route.request().method();
     if (READONLY && m !== 'GET' && m !== 'HEAD') {
-      const path = new URL(route.request().url()).pathname;
+      const path = rel(new URL(route.request().url()).pathname);
       // The app's start-up session probe (no cookie -> 401, nothing written) is blocked as expected, not a failure.
       if (m === 'POST' && path === '/api/v1/auth/refresh') log.expectedBlocked = (log.expectedBlocked || 0) + 1;
       else log.nonGet.push(`${m} ${path}`);
@@ -110,7 +117,7 @@ async function login(page, email) {
   await page.getByLabel(/^이메일/).fill(email);
   await page.getByLabel(/^비밀번호/).fill(PASSWORD);
   await page.getByRole('button', { name: '로그인' }).click();
-  await page.waitForURL((u) => !u.pathname.startsWith('/login'), { timeout: 15000 });
+  await page.waitForURL((u) => !rel(u.pathname).startsWith('/login'), { timeout: 15000 });
 }
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, headless: true });
@@ -167,7 +174,7 @@ try {
     await open(page, '/job-postings');
     const word = target.title.replace(/^\[[^\]]*\]\s*/, '').split(/\s+/)[0];
     const box = page.getByRole('searchbox', { name: '공고 검색' }); await box.fill(word);
-    const isSearch = (r) => new URL(r.url()).pathname === '/api/v1/job-postings' && new URL(r.url()).searchParams.get('q') === word;
+    const isSearch = (r) => rel(new URL(r.url()).pathname) === '/api/v1/job-postings' && new URL(r.url()).searchParams.get('q') === word;
     const [searched] = await Promise.all([page.waitForResponse(isSearch, { timeout: 15000 }), box.press('Enter')]);
     if (searched.status() !== 200) throw new Error(`search API ${searched.status()}`);
     const hit = `GET /api/v1/job-postings?q=${word} ${searched.status()} items=${(await searched.json()).items.length}`;
@@ -221,7 +228,7 @@ try {
     await check('T21', 'A', 'login with synthetic job seeker', ap, alog, async () => {
       const start = alog.api.length; await login(ap, SEEKER);
       expectApi(alog, start, /^POST \/api\/v1\/auth\/login 200/);
-      return { landed: new URL(ap.url()).pathname };
+      return { landed: rel(new URL(ap.url()).pathname) };
     });
     const screens = [
       ['T22', '/account', /^GET \/api\/v1\/me 200/],
@@ -264,7 +271,7 @@ try {
         await ap.getByRole('option', { name: /^Python/ }).first().waitFor(); await ap.keyboard.press('Enter');
         await ap.locator('.skills-row', { hasText: 'Python' }).first().waitFor();
         const [put] = await Promise.all([
-          ap.waitForResponse((r) => r.request().method() === 'PUT' && new URL(r.url()).pathname === '/api/v1/me/skills'),
+          ap.waitForResponse((r) => r.request().method() === 'PUT' && rel(new URL(r.url()).pathname) === '/api/v1/me/skills'),
           ap.getByRole('button', { name: '저장', exact: true }).click(),
         ]);
         if (put.status() !== 200) throw new Error(`PUT /me/skills ${put.status()}`);
