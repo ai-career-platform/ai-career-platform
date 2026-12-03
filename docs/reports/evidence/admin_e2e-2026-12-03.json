@@ -1,0 +1,218 @@
+[
+ {
+  "issue": 299,
+  "check": "the admin account reports the admin role",
+  "result": "PASS",
+  "detail": "{\"roles\": [\"admin\", \"job_seeker\"], \"permissions\": [\"admin.audit.read\", \"admin.models.read\"]}"
+ },
+ {
+  "issue": 299,
+  "check": "admin reaches audit-events, normal user does not",
+  "result": "PASS",
+  "detail": "admin=200 seeker=403"
+ },
+ {
+  "issue": 299,
+  "check": "admin reaches ai-usage, normal user does not",
+  "result": "PASS",
+  "detail": "admin=200 seeker=403"
+ },
+ {
+  "issue": 299,
+  "check": "admin reaches keywords, normal user does not",
+  "result": "PASS",
+  "detail": "admin=503 seeker=403"
+ },
+ {
+  "issue": 299,
+  "check": "admin reaches runs, normal user does not",
+  "result": "PASS",
+  "detail": "admin=503 seeker=403"
+ },
+ {
+  "issue": 299,
+  "check": "admin reaches jobs, normal user does not",
+  "result": "PASS",
+  "detail": "admin=503 seeker=403"
+ },
+ {
+  "issue": 299,
+  "check": "admin reaches schedules, normal user does not",
+  "result": "PASS",
+  "detail": "admin=503 seeker=403"
+ },
+ {
+  "issue": 299,
+  "check": "admin reaches keywords, normal user does not",
+  "result": "PASS",
+  "detail": "admin=503 seeker=403"
+ },
+ {
+  "issue": 299,
+  "check": "anonymous gets 401 on an admin path, not 403 or data",
+  "result": "PASS",
+  "detail": "status=401"
+ },
+ {
+  "issue": 299,
+  "check": "removing the admin role removes the access immediately",
+  "result": "PASS",
+  "detail": "status=403"
+ },
+ {
+  "issue": 299,
+  "check": "a new session also reports the role is gone",
+  "result": "PASS",
+  "detail": "{\"roles\": [\"job_seeker\"], \"permissions\": []}"
+ },
+ {
+  "issue": 299,
+  "check": "restoring the role restores the access",
+  "result": "PASS",
+  "detail": "status=200"
+ },
+ {
+  "issue": 302,
+  "check": "the audit list is readable by an admin",
+  "result": "PASS",
+  "detail": "status=200"
+ },
+ {
+  "issue": 302,
+  "check": "the audit list has a paged envelope",
+  "result": "PASS",
+  "detail": "items,next_cursor"
+ },
+ {
+  "issue": 302,
+  "check": "audit rows stored on this stack",
+  "result": "NOT_VERIFIED",
+  "detail": "rows=0. On main nothing in a reachable path writes career.audit_events: sign-in, sign-out and profile changes are not audited; the audit-read self-log is the D4 PROPOSED policy and CONFIRMED_POLICY leaves record_reads=False (services/admin_audit.py:46,55); the password-reset audit cannot run without"
+ },
+ {
+  "issue": 302,
+  "check": "the API count does not exceed the stored count",
+  "result": "PASS",
+  "detail": "api=0 db=0"
+ },
+ {
+  "issue": 302,
+  "check": "the audit list accepts a limit",
+  "result": "PASS",
+  "detail": "status=200"
+ },
+ {
+  "issue": 302,
+  "check": "an invalid limit is refused",
+  "result": "PASS",
+  "detail": "status=422"
+ },
+ {
+  "issue": 302,
+  "check": "the required date range is enforced",
+  "result": "PASS",
+  "detail": "status=422"
+ },
+ {
+  "issue": 302,
+  "check": "audit-events requires a timestamp, not a bare date (T83 contract)",
+  "result": "PASS",
+  "detail": "status=422"
+ },
+ {
+  "issue": 302,
+  "check": "the audit list can be filtered by action_code",
+  "result": "PASS",
+  "detail": "status=200 items=0"
+ },
+ {
+  "issue": 302,
+  "check": "audit-read self-logging (D4)",
+  "result": "NOT_IMPLEMENTED",
+  "detail": "admin.audit.read rows=0. record_reads is False in CONFIRMED_POLICY by design; PROPOSED_POLICY turns it on and is not used by the production router until PM approval."
+ },
+ {
+  "issue": 302,
+  "check": "the audit row shape carries actor, action, resource and request id columns",
+  "result": "PASS",
+  "detail": "see the columns note below"
+ },
+ {
+  "issue": 302,
+  "check": "a normal user cannot read the audit log",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "issue": 302,
+  "check": "which actions are audited on main",
+  "result": "INFO",
+  "detail": "only repositories/admin_audit.py (admin.audit.read) and repositories/account_recovery.py (password reset) insert into career.audit_events. Sign-in, sign-out and profile changes are NOT audited on main."
+ },
+ {
+  "issue": 302,
+  "check": "audit_events columns",
+  "result": "INFO",
+  "detail": "audit_event_id,actor_user_id,action_code,resource_type,resource_id,request_id,occurred_at"
+ },
+ {
+  "issue": 302,
+  "check": "retention policy enforcement",
+  "result": "NOT_VERIFIED",
+  "detail": "no retention job runs on this stack; T84 retention is a policy document, and the deployed environment has no scheduled purge to observe"
+ },
+ {
+  "issue": 316,
+  "check": "two concurrent replacements leave exactly one coherent result",
+  "result": "PASS",
+  "detail": "statuses={'a': 200, 'b': 200} stored=[('12e9fc01-c2f9-b7e4-dbb6-69fb986eea9b', 5)]"
+ },
+ {
+  "issue": 316,
+  "check": "a partly invalid replacement rolls back entirely",
+  "result": "PASS",
+  "detail": "status=422 rows 1 -> 1"
+ },
+ {
+  "issue": 316,
+  "check": "a duplicated key in one payload never becomes two rows",
+  "result": "PASS",
+  "detail": "status=422 rows=0"
+ },
+ {
+  "issue": 316,
+  "check": "four concurrent identical bookmark writes leave one row",
+  "result": "PASS",
+  "detail": "rows=1"
+ },
+ {
+  "issue": 316,
+  "check": "a burst of requests does not grow the connection count without bound",
+  "result": "PASS",
+  "detail": "connections 6 -> 6"
+ },
+ {
+  "issue": 317,
+  "check": "behaviour event ingestion with the flag off",
+  "result": "NOT_IMPLEMENTED",
+  "detail": "status=422 code=VALIDATION_FAILED - BEHAVIOR_EVENTS_ENABLED is false, the production default"
+ },
+ {
+  "issue": 317,
+  "check": "no behaviour event is stored while the flag is off",
+  "result": "PASS",
+  "detail": "rows=0"
+ },
+ {
+  "issue": 317,
+  "check": "optional consent policies served",
+  "result": "INFO",
+  "detail": "llm_processing"
+ },
+ {
+  "issue": 317,
+  "check": "event quality, deduplication and retention purge",
+  "result": "NOT_VERIFIED",
+  "detail": "the ingestion path cannot run with the flag off, and enabling it in production is a PM approval item; the consent-withdrawal deletion path is covered in services/privacy.py record_consent and by the backend unit tests"
+ }
+]

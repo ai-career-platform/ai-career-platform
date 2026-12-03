@@ -1,0 +1,818 @@
+[
+ {
+  "issue": 278,
+  "check": "consent-policies lists required signup policies",
+  "result": "PASS",
+  "detail": "status=200 required=['privacy', 'terms']"
+ },
+ {
+  "issue": 278,
+  "check": "invalid email is rejected",
+  "result": "PASS",
+  "detail": "status=422 code=VALIDATION_FAILED"
+ },
+ {
+  "issue": 278,
+  "check": "weak password is rejected",
+  "result": "PASS",
+  "detail": "status=422"
+ },
+ {
+  "issue": 278,
+  "check": "missing required consent is rejected",
+  "result": "PASS",
+  "detail": "status=422 code=VALIDATION_FAILED"
+ },
+ {
+  "issue": 278,
+  "check": "no user row is created by a rejected signup",
+  "result": "PASS",
+  "detail": "rows=0"
+ },
+ {
+  "issue": 279,
+  "check": "signup succeeds",
+  "result": "PASS",
+  "detail": "status=201"
+ },
+ {
+  "issue": 279,
+  "check": "user row exists in career.users",
+  "result": "PASS",
+  "detail": "rows=1"
+ },
+ {
+  "issue": 279,
+  "check": "a local auth identity row is created",
+  "result": "PASS",
+  "detail": "identities=['local']"
+ },
+ {
+  "issue": 279,
+  "check": "the password is stored as an argon2 hash, never in clear text",
+  "result": "PASS",
+  "detail": "argon2id"
+ },
+ {
+  "issue": 285,
+  "check": "signup consents are recorded per policy",
+  "result": "PASS",
+  "detail": "consents=[('llm_processing', True), ('privacy', True), ('terms', True)]"
+ },
+ {
+  "issue": 279,
+  "check": "duplicate email (different case) is rejected",
+  "result": "PASS",
+  "detail": "status=409 code=EMAIL_TAKEN"
+ },
+ {
+  "issue": 279,
+  "check": "duplicate signup creates no second row",
+  "result": "PASS",
+  "detail": "rows=1"
+ },
+ {
+  "issue": 280,
+  "check": "wrong password fails with 401",
+  "result": "PASS",
+  "detail": "status=401 code=INVALID_CREDENTIALS"
+ },
+ {
+  "issue": 280,
+  "check": "unknown account fails the same way (no user enumeration)",
+  "result": "PASS",
+  "detail": "status=401 code=INVALID_CREDENTIALS"
+ },
+ {
+  "issue": 280,
+  "check": "login succeeds and returns an access token",
+  "result": "PASS",
+  "detail": "status=200"
+ },
+ {
+  "issue": 281,
+  "check": "refresh cookie is HttpOnly with a scoped Path",
+  "result": "PASS",
+  "detail": "HttpOnly; Max-Age=1209600; Path=/api/v1/auth; SameSite=strict"
+ },
+ {
+  "issue": 281,
+  "check": "refresh cookie is SameSite-restricted",
+  "result": "PASS",
+  "detail": "True"
+ },
+ {
+  "issue": 280,
+  "check": "the access token reaches /me",
+  "result": "PASS",
+  "detail": "status=200"
+ },
+ {
+  "issue": 281,
+  "check": "a session row exists in the database",
+  "result": "PASS",
+  "detail": "sessions=2"
+ },
+ {
+  "issue": 281,
+  "check": "refresh returns a new access token from the cookie alone",
+  "result": "PASS",
+  "detail": "status=200"
+ },
+ {
+  "issue": 281,
+  "check": "refresh rotates the refresh cookie",
+  "result": "PASS",
+  "detail": "refresh_token=fWe8a7ZtZfGGSwhKCpms7Sngme"
+ },
+ {
+  "issue": 281,
+  "check": "replaying the rotated-away refresh cookie is refused",
+  "result": "PASS",
+  "detail": "status=401 active_sessions=2"
+ },
+ {
+  "issue": 281,
+  "check": "the refreshed token still reaches /me",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "issue": 281,
+  "check": "access token string after refresh",
+  "result": "INFO",
+  "detail": "a JWT minted in the same second with the same claims is byte-identical; the rotated credential is the refresh cookie, which is what the session check above proves"
+ },
+ {
+  "issue": 318,
+  "check": "a state-changing POST without the CSRF header is refused",
+  "result": "PASS",
+  "detail": "status=403 code=FORBIDDEN"
+ },
+ {
+  "issue": 280,
+  "check": "repeated failures lock the account even with the right password",
+  "result": "PASS",
+  "detail": "attempts=[401, 401, 401, 401, 429, 429] then=429 code=RATE_LIMITED"
+ },
+ {
+  "issue": 280,
+  "check": "where the failure counter lives",
+  "result": "INFO",
+  "detail": "career.users has no failure columns: the limiter is in-process (see routers/auth.py), so a restart clears it. Recorded as a design fact, not a defect."
+ },
+ {
+  "issue": 284,
+  "check": "profile update succeeds",
+  "result": "PASS",
+  "detail": "status=200"
+ },
+ {
+  "issue": 284,
+  "check": "the update is persisted in the database",
+  "result": "PASS",
+  "detail": "row=('E2E 수정됨', 'QA', '서울')"
+ },
+ {
+  "issue": 284,
+  "check": "a re-read returns the updated profile",
+  "result": "PASS",
+  "detail": "E2E 수정됨"
+ },
+ {
+  "issue": 284,
+  "check": "an over-long display name is rejected",
+  "result": "PASS",
+  "detail": "status=422"
+ },
+ {
+  "issue": 284,
+  "check": "the rejected update changed nothing",
+  "result": "PASS",
+  "detail": "E2E 수정됨"
+ },
+ {
+  "issue": 284,
+  "check": "the earlier value was actually different",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "issue": 286,
+  "check": "job roles list",
+  "result": "PASS",
+  "detail": "items=5"
+ },
+ {
+  "issue": 286,
+  "check": "job role detail",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "issue": 286,
+  "check": "cursor paging returns a disjoint next page",
+  "result": "PASS",
+  "detail": "overlap=0"
+ },
+ {
+  "issue": 287,
+  "check": "skill search by prefix",
+  "result": "PASS",
+  "detail": "items=3"
+ },
+ {
+  "issue": 287,
+  "check": "skill search requires a query (contract, not a 500)",
+  "result": "PASS",
+  "detail": "status=422 code=VALIDATION_FAILED"
+ },
+ {
+  "issue": 287,
+  "check": "a no-match search is an empty list, not an error",
+  "result": "PASS",
+  "detail": "status=200"
+ },
+ {
+  "issue": 287,
+  "check": "synonym and standardisation UI (T139 skill autocomplete API)",
+  "result": "NOT_IMPLEMENTED",
+  "detail": "SKILL_AUTOCOMPLETE_API flag is off by design on main; /api/v1/skills is prefix search only"
+ },
+ {
+  "issue": 291,
+  "check": "company list",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "issue": 291,
+  "check": "company detail",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "issue": 291,
+  "check": "job posting list",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "issue": 291,
+  "check": "job posting detail",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "issue": 291,
+  "check": "keyword search returns a filtered list",
+  "result": "PASS",
+  "detail": "status=200"
+ },
+ {
+  "issue": 342,
+  "check": "no draft or closed posting appears in the public list",
+  "result": "PASS",
+  "detail": "leaked=0 hidden_rows=20"
+ },
+ {
+  "issue": 342,
+  "check": "the public list is exactly published-and-not-expired",
+  "result": "PASS",
+  "detail": "api=24 expected=24"
+ },
+ {
+  "issue": 342,
+  "check": "expired published postings are withheld (T63 derived EXPIRED)",
+  "result": "INFO",
+  "detail": "published=80 expired=56 visible=24"
+ },
+ {
+  "issue": 288,
+  "check": "my skills can be replaced",
+  "result": "PASS",
+  "detail": "status=200"
+ },
+ {
+  "issue": 288,
+  "check": "skills are persisted",
+  "result": "PASS",
+  "detail": "rows=2"
+ },
+ {
+  "issue": 288,
+  "check": "a replace removes the rows that are gone",
+  "result": "PASS",
+  "detail": "rows=[(UUID('57cdc6a6-fe60-5b3b-1d79-beba44750d9c'), 4)]"
+ },
+ {
+  "issue": 288,
+  "check": "an out-of-range proficiency is rejected",
+  "result": "PASS",
+  "detail": "status=422"
+ },
+ {
+  "issue": 288,
+  "check": "an unknown skill id is rejected, not silently stored",
+  "result": "PASS",
+  "detail": "status=422"
+ },
+ {
+  "issue": 288,
+  "check": "a rejected replace leaves the stored set intact",
+  "result": "PASS",
+  "detail": "rows=1"
+ },
+ {
+  "issue": 289,
+  "check": "target roles can be set",
+  "result": "PASS",
+  "detail": "status=200"
+ },
+ {
+  "issue": 289,
+  "check": "target roles read back",
+  "result": "PASS",
+  "detail": "status=200 shape=list n=1"
+ },
+ {
+  "issue": 289,
+  "check": "target roles are persisted",
+  "result": "PASS",
+  "detail": "rows=1"
+ },
+ {
+  "issue": 290,
+  "check": "an experience can be created",
+  "result": "PASS",
+  "detail": "status=201"
+ },
+ {
+  "issue": 290,
+  "check": "an experience can be updated",
+  "result": "PASS",
+  "detail": "status=200"
+ },
+ {
+  "issue": 290,
+  "check": "the experience update is persisted",
+  "result": "PASS",
+  "detail": "row=[('선임 데이터 엔지니어',)]"
+ },
+ {
+  "issue": 290,
+  "check": "an end date before the start date is rejected",
+  "result": "PASS",
+  "detail": "status=422"
+ },
+ {
+  "issue": 290,
+  "check": "a project can be created",
+  "result": "PASS",
+  "detail": "status=201"
+ },
+ {
+  "issue": 290,
+  "check": "a project can be deleted",
+  "result": "PASS",
+  "detail": "status=204"
+ },
+ {
+  "issue": 290,
+  "check": "the deleted project is gone from the database",
+  "result": "PASS",
+  "detail": "rows=0"
+ },
+ {
+  "issue": 293,
+  "check": "a posting can be bookmarked",
+  "result": "PASS",
+  "detail": "status=204"
+ },
+ {
+  "issue": 293,
+  "check": "the bookmark appears in my list",
+  "result": "PASS",
+  "detail": "items=1"
+ },
+ {
+  "issue": 293,
+  "check": "bookmarking twice stays one row (idempotent)",
+  "result": "PASS",
+  "detail": "rows=1"
+ },
+ {
+  "issue": 293,
+  "check": "a bookmark can be removed",
+  "result": "PASS",
+  "detail": "status=204"
+ },
+ {
+  "issue": 293,
+  "check": "the removal is persisted",
+  "result": "PASS",
+  "detail": "rows=0"
+ },
+ {
+  "issue": 293,
+  "check": "bookmarking an unknown posting is refused",
+  "result": "PASS",
+  "detail": "status=404"
+ },
+ {
+  "issue": 294,
+  "check": "a recommendation run can be started",
+  "result": "PASS",
+  "detail": "status=201 code=None"
+ },
+ {
+  "issue": 294,
+  "check": "the latest run is readable",
+  "result": "PASS",
+  "detail": "status=200"
+ },
+ {
+  "issue": 294,
+  "check": "the run carries items with an explanation field",
+  "result": "PASS",
+  "detail": "recommendation_run_id,status,model_version,generated_at,items"
+ },
+ {
+  "issue": 295,
+  "check": "market trends states its required parameters instead of 500",
+  "result": "PASS",
+  "detail": "status=422 code=VALIDATION_FAILED"
+ },
+ {
+  "issue": 295,
+  "check": "market trends answers a well-formed query",
+  "result": "PASS",
+  "detail": "status=200 code=None"
+ },
+ {
+  "issue": 295,
+  "check": "the response echoes the query dimensions",
+  "result": "PASS",
+  "detail": "forecast_model,forecasts,from,job_role,metric_code,observations,period,skill,source,to,unit"
+ },
+ {
+  "issue": 295,
+  "check": "the response carries a series array",
+  "result": "PASS",
+  "detail": "series_key=observations"
+ },
+ {
+  "issue": 295,
+  "check": "an inverted date range is refused",
+  "result": "PASS",
+  "detail": "status=422 code=VALIDATION_FAILED"
+ },
+ {
+  "issue": 295,
+  "check": "market observation data available locally",
+  "result": "NOT_VERIFIED",
+  "detail": "observations=0 with_skill_dimension=0 (the 0001 seed does not fill market_observations, so chart data quality cannot be judged on this stack; the 0003 skill_id dimension column is present)"
+ },
+ {
+  "issue": 295,
+  "check": "market trends is not public",
+  "result": "PASS",
+  "detail": "status=401"
+ },
+ {
+  "issue": 296,
+  "check": "the document list is reachable",
+  "result": "PASS",
+  "detail": "status=200 code=None"
+ },
+ {
+  "issue": 299,
+  "check": "my permissions are readable",
+  "result": "PASS",
+  "detail": "status=200"
+ },
+ {
+  "issue": 299,
+  "check": "a plain signup account holds no admin permission",
+  "result": "PASS",
+  "detail": "{\"roles\": [\"job_seeker\"], \"permissions\": []}"
+ },
+ {
+  "issue": 299,
+  "check": "admin endpoint is refused for a normal user: audit-events",
+  "result": "PASS",
+  "detail": "status=403 code=FORBIDDEN"
+ },
+ {
+  "issue": 299,
+  "check": "admin endpoint is refused for a normal user: ai-usage",
+  "result": "PASS",
+  "detail": "status=403 code=FORBIDDEN"
+ },
+ {
+  "issue": 299,
+  "check": "admin endpoint is refused for a normal user: keywords",
+  "result": "PASS",
+  "detail": "status=403 code=FORBIDDEN"
+ },
+ {
+  "issue": 312,
+  "check": "a user_id query parameter cannot switch identity: /api/v1/me",
+  "result": "PASS",
+  "detail": "status=422 refused"
+ },
+ {
+  "issue": 312,
+  "check": "a user_id query parameter cannot switch identity: /api/v1/me/skills",
+  "result": "PASS",
+  "detail": "status=422 refused"
+ },
+ {
+  "issue": 315,
+  "check": "error contract 422 VALIDATION_FAILED for job-postings",
+  "result": "PASS",
+  "detail": "status=422 code=VALIDATION_FAILED"
+ },
+ {
+  "issue": 315,
+  "check": "the 422 body carries code/status/message",
+  "result": "PASS",
+  "detail": "code,message,status"
+ },
+ {
+  "issue": 315,
+  "check": "error contract 400 INVALID_CURSOR for job-postings",
+  "result": "PASS",
+  "detail": "status=400 code=INVALID_CURSOR"
+ },
+ {
+  "issue": 315,
+  "check": "the 400 body carries code/status/message",
+  "result": "PASS",
+  "detail": "code,message,status"
+ },
+ {
+  "issue": 315,
+  "check": "error contract 404 NOT_FOUND for 00000000-0000-0000",
+  "result": "PASS",
+  "detail": "status=404 code=NOT_FOUND"
+ },
+ {
+  "issue": 315,
+  "check": "the 404 body carries code/status/message",
+  "result": "PASS",
+  "detail": "code,message,status"
+ },
+ {
+  "issue": 315,
+  "check": "error contract 422 VALIDATION_FAILED for not-a-uuid",
+  "result": "PASS",
+  "detail": "status=422 code=VALIDATION_FAILED"
+ },
+ {
+  "issue": 315,
+  "check": "the 422 body carries code/status/message",
+  "result": "PASS",
+  "detail": "code,message,status"
+ },
+ {
+  "issue": 319,
+  "check": "every error response carries X-Request-ID",
+  "result": "PASS",
+  "detail": "req-e0ac8fb2fc185222"
+ },
+ {
+  "issue": 315,
+  "check": "401 announces the scheme in WWW-Authenticate",
+  "result": "PASS",
+  "detail": "Bearer"
+ },
+ {
+  "issue": 314,
+  "check": "the career schema is created by the migrations",
+  "result": "PASS",
+  "detail": "tables=51"
+ },
+ {
+  "issue": 314,
+  "check": "foreign keys exist",
+  "result": "PASS",
+  "detail": "fks=78"
+ },
+ {
+  "issue": 314,
+  "check": "no orphan job postings",
+  "result": "PASS",
+  "detail": "orphans=0"
+ },
+ {
+  "issue": 314,
+  "check": "unique indexes exist",
+  "result": "PASS",
+  "detail": "unique_indexes=71"
+ },
+ {
+  "issue": 314,
+  "check": "migration 0002 is applied (scheduled_purge_at is nullable)",
+  "result": "PASS",
+  "detail": "is_nullable=YES"
+ },
+ {
+  "issue": 314,
+  "check": "migration 0003 is applied (skill_id dimension on both market tables)",
+  "result": "PASS",
+  "detail": "skill_id_columns=2"
+ },
+ {
+  "issue": 314,
+  "check": "the seed filled the reference tables",
+  "result": "PASS",
+  "detail": "counts=(30, 100, 100, 35)"
+ },
+ {
+  "issue": 317,
+  "check": "behaviour event ingestion",
+  "result": "INFO",
+  "detail": "status=422 code=VALIDATION_FAILED (BEHAVIOR_EVENTS_ENABLED is off by default: consent-gated by design)"
+ },
+ {
+  "issue": 292,
+  "check": "advanced filter/sort on main",
+  "result": "INFO",
+  "detail": "status=422 code=VALIDATION_FAILED (JOB_SEARCH_ADVANCED flag off by design)"
+ },
+ {
+  "issue": 297,
+  "check": "application records endpoint on main",
+  "result": "NOT_IMPLEMENTED",
+  "detail": "status=404 code=NOT_FOUND"
+ },
+ {
+  "issue": 298,
+  "check": "notification inbox endpoint on main",
+  "result": "NOT_IMPLEMENTED",
+  "detail": "status=404 code=NOT_FOUND"
+ },
+ {
+  "issue": 307,
+  "check": "company organisations endpoint on main",
+  "result": "NOT_IMPLEMENTED",
+  "detail": "status=404 code=NOT_FOUND"
+ },
+ {
+  "issue": 309,
+  "check": "company postings endpoint on main",
+  "result": "NOT_IMPLEMENTED",
+  "detail": "status=404 code=NOT_FOUND"
+ },
+ {
+  "issue": 310,
+  "check": "public portfolio endpoint on main",
+  "result": "NOT_IMPLEMENTED",
+  "detail": "status=404 code=NOT_FOUND"
+ },
+ {
+  "issue": 311,
+  "check": "personal data export endpoint on main",
+  "result": "NOT_IMPLEMENTED",
+  "detail": "status=404 code=NOT_FOUND"
+ },
+ {
+  "issue": 300,
+  "check": "moderation queue endpoint on main",
+  "result": "NOT_IMPLEMENTED",
+  "detail": "status=404 code=NOT_FOUND"
+ },
+ {
+  "issue": 282,
+  "check": "logout succeeds",
+  "result": "PASS",
+  "detail": "status=204"
+ },
+ {
+  "issue": 282,
+  "check": "logout clears the refresh cookie",
+  "result": "PASS",
+  "detail": "refresh_token=\"\"; expires=Thu, 03 Dec 2026 00:03:36 GMT; Htt"
+ },
+ {
+  "issue": 282,
+  "check": "the session row is revoked in the database",
+  "result": "PASS",
+  "detail": "active 3 -> 2"
+ },
+ {
+  "issue": 282,
+  "check": "the old refresh cookie cannot mint a new token",
+  "result": "PASS",
+  "detail": "status=401"
+ },
+ {
+  "issue": 282,
+  "check": "the already-issued access token after logout",
+  "result": "INFO",
+  "detail": "status=401 (bearer stays valid until its own TTL by design)"
+ },
+ {
+  "issue": 283,
+  "check": "a known and an unknown address answer identically (no enumeration)",
+  "result": "PASS",
+  "detail": "both=503"
+ },
+ {
+  "issue": 283,
+  "check": "reset request with no mail provider configured",
+  "result": "BLOCKED",
+  "detail": "status=503 DEPENDENCY_UNAVAILABLE by design. The same 503 was observed on the deployed environment, so password reset is not operable there either."
+ },
+ {
+  "issue": 283,
+  "check": "no reset token is stored when the mail provider is missing",
+  "result": "PASS",
+  "detail": "tokens=0"
+ },
+ {
+  "issue": 283,
+  "check": "an invalid reset token is refused",
+  "result": "PASS",
+  "detail": "status=400 code=INVALID_RESET_TOKEN"
+ },
+ {
+  "issue": 283,
+  "check": "reset completion with the real emailed token",
+  "result": "NOT_VERIFIED",
+  "detail": "the token is not exposed by any API by design; completing it needs mail delivery"
+ },
+ {
+  "issue": 285,
+  "check": "an optional consent can be withdrawn",
+  "result": "PASS",
+  "detail": "status=201"
+ },
+ {
+  "issue": 285,
+  "check": "the withdrawal is a new row and the earlier grant is kept (audit trail)",
+  "result": "PASS",
+  "detail": "granted_sequence=[True, False]"
+ },
+ {
+  "issue": 285,
+  "check": "a deletion request with the wrong confirmation is refused",
+  "result": "PASS",
+  "detail": "status=422 code=VALIDATION_FAILED"
+ },
+ {
+  "issue": 285,
+  "check": "a deletion request is accepted with the right confirmation",
+  "result": "PASS",
+  "detail": "status=202"
+ },
+ {
+  "issue": 285,
+  "check": "the request is stored with a requested_at timestamp",
+  "result": "PASS",
+  "detail": "status=requested requested_at=True"
+ },
+ {
+  "issue": 285,
+  "check": "retention schedule at request time",
+  "result": "INFO",
+  "detail": "scheduled_purge_at=None (NULL is the designed unscheduled state that migration 0002 enables)"
+ },
+ {
+  "issue": 285,
+  "check": "the account is disabled by the deletion request",
+  "result": "PASS",
+  "detail": "users.status=disabled"
+ },
+ {
+  "issue": 285,
+  "check": "every session is revoked by the deletion request",
+  "result": "PASS",
+  "detail": "active_sessions=0"
+ },
+ {
+  "issue": 285,
+  "check": "the disabled account can no longer use its old token",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "issue": 285,
+  "check": "the disabled account cannot sign in again",
+  "result": "PASS",
+  "detail": "status=401 code=INVALID_CREDENTIALS"
+ },
+ {
+  "issue": 285,
+  "check": "withdrawing a deletion request (cancel)",
+  "result": "NOT_IMPLEMENTED",
+  "detail": "services/privacy.py cancel_deletion refuses by design: intake disables the account so T15 cannot reauthenticate it, and the reauthentication policy is unresolved. Needs a PM policy decision before it can be implemented or verified."
+ },
+ {
+  "issue": 285,
+  "check": "the request row is preserved for the retention record",
+  "result": "PASS",
+  "detail": "status=requested"
+ }
+]
