@@ -1,0 +1,176 @@
+[
+ {
+  "issue": 318,
+  "check": "accepted payload round-trips as data: '<script>alert(1)</script>'",
+  "result": "PASS",
+  "detail": "stored='<script>alert(1)</script>'"
+ },
+ {
+  "issue": 318,
+  "check": "accepted payload round-trips as data: '\"><img src=x onerror=alert'",
+  "result": "PASS",
+  "detail": "stored='\"><img src=x onerror=alert(1)>'"
+ },
+ {
+  "issue": 318,
+  "check": "accepted payload round-trips as data: 'javascript:alert(1)'",
+  "result": "PASS",
+  "detail": "stored='javascript:alert(1)'"
+ },
+ {
+  "issue": 318,
+  "check": "accepted payload round-trips as data: '<svg/onload=alert(1)>'",
+  "result": "PASS",
+  "detail": "stored='<svg/onload=alert(1)>'"
+ },
+ {
+  "issue": 318,
+  "check": "accepted payload round-trips as data: '{{constructor.constructor('",
+  "result": "PASS",
+  "detail": "stored='{{constructor.constructor(\"alert(1)\")()}}'"
+ },
+ {
+  "issue": 318,
+  "check": "accepted payload round-trips as data: \"'; DROP TABLE career.users\"",
+  "result": "PASS",
+  "detail": "stored=\"'; DROP TABLE career.users; --\""
+ },
+ {
+  "issue": 318,
+  "check": "accepted payload round-trips as data: \"' OR 1=1 --\"",
+  "result": "PASS",
+  "detail": "stored=\"' OR 1=1 --\""
+ },
+ {
+  "issue": 318,
+  "check": "accepted payload round-trips as data: '\\\\x00'",
+  "result": "PASS",
+  "detail": "stored='\\\\x00'"
+ },
+ {
+  "issue": 318,
+  "check": "accepted payload round-trips as data: '%00'",
+  "result": "PASS",
+  "detail": "stored='%00'"
+ },
+ {
+  "issue": 318,
+  "check": "accepted payload round-trips as data: '../../etc/passwd'",
+  "result": "PASS",
+  "detail": "stored='../../etc/passwd'"
+ },
+ {
+  "issue": 318,
+  "check": "no payload changed the user table row count (no SQL injection)",
+  "result": "PASS",
+  "detail": "users 42 -> 42"
+ },
+ {
+  "issue": 318,
+  "check": "the career schema still has all its tables",
+  "result": "PASS",
+  "detail": "tables=51"
+ },
+ {
+  "issue": 318,
+  "check": "the response is JSON, so markup cannot execute in a document context",
+  "result": "PASS",
+  "detail": "{\"user_id\":\"dfc83ac8-aaef-4fb2-a090-2b1c8aea3608\",\"email\":\"s2.c08a2702@example.c"
+ },
+ {
+  "issue": 318,
+  "check": "escaping strategy",
+  "result": "INFO",
+  "detail": "the API returns application/json; the React client renders values as text nodes (no dangerouslySetInnerHTML in frontend/src), so stored markup is displayed, not run. frontend/src is grepped for that below."
+ },
+ {
+  "issue": 318,
+  "check": "the client has no raw-HTML or eval sink to execute a stored payload",
+  "result": "PASS",
+  "detail": "none found in frontend/src"
+ },
+ {
+  "issue": 318,
+  "check": "an unauthenticated API call never returns data",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "issue": 318,
+  "check": "a public read still answers while unauthenticated",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "issue": 318,
+  "check": "security headers",
+  "result": "INFO",
+  "detail": "nosniff / X-Frame-Options DENY / Referrer-Policy are added by the deployed nginx and observed there (see docs/reports/phase1-verification-2026-12-03.md section 4.4); this local stack has no reverse proxy, so they are not asserted here"
+ },
+ {
+  "issue": 318,
+  "check": "an oversized field is refused",
+  "result": "PASS",
+  "detail": "status=422"
+ },
+ {
+  "issue": 318,
+  "check": "an unknown body field is refused (strict schema)",
+  "result": "PASS",
+  "detail": "status=422"
+ },
+ {
+  "issue": 318,
+  "check": "an empty body is handled without a 500",
+  "result": "PASS",
+  "detail": "status=422"
+ },
+ {
+  "issue": 318,
+  "check": "a wrong content type is refused without a 500",
+  "result": "PASS",
+  "detail": "status=422"
+ },
+ {
+  "issue": 313,
+  "check": "the document list is scoped to the caller",
+  "result": "PASS",
+  "detail": "status=200"
+ },
+ {
+  "issue": 313,
+  "check": "an unknown document id is refused: 00000000-000",
+  "result": "PASS",
+  "detail": "status=404"
+ },
+ {
+  "issue": 313,
+  "check": "its file route is refused too: 00000000-000",
+  "result": "PASS",
+  "detail": "status=404"
+ },
+ {
+  "issue": 313,
+  "check": "an unknown document id is refused: not-a-uuid",
+  "result": "PASS",
+  "detail": "status=422"
+ },
+ {
+  "issue": 313,
+  "check": "its file route is refused too: not-a-uuid",
+  "result": "PASS",
+  "detail": "status=422"
+ },
+ {
+  "issue": 313,
+  "check": "anonymous cannot reach a document file",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "issue": 313,
+  "check": "upload, encryption at rest and download of a real file",
+  "result": "NOT_VERIFIED",
+  "detail": "DOCUMENT_STORAGE_ROOT requires a directory with POSIX mode 0700 (app/services/document_storage.py:44), which Windows cannot express, so file I/O stays disabled on this stack. The same paths are covered by backend/tests/test_documents.py and tests/security/test_security_upload.py, which pass on Linux"
+ }
+]
