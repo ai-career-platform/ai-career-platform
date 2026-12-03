@@ -1,0 +1,506 @@
+{
+ "/api/health": {
+  "status": 200,
+  "code": null,
+  "items": null,
+  "request_id": true,
+  "www_auth": null,
+  "ctype": "application/json"
+ },
+ "/api/health/db": {
+  "status": 200,
+  "code": null,
+  "items": null,
+  "request_id": true,
+  "www_auth": null,
+  "ctype": "application/json"
+ },
+ "/api/version": {
+  "status": 200,
+  "code": null,
+  "items": null,
+  "request_id": true,
+  "www_auth": null,
+  "ctype": "application/json"
+ },
+ "/api/v1/job-roles": {
+  "status": 200,
+  "code": null,
+  "items": 20,
+  "request_id": true,
+  "www_auth": null,
+  "ctype": "application/json"
+ },
+ "/api/v1/job-roles?limit=2": {
+  "status": 200,
+  "code": null,
+  "items": 2,
+  "request_id": true,
+  "www_auth": null,
+  "ctype": "application/json"
+ },
+ "/api/v1/skills": {
+  "status": 422,
+  "code": "VALIDATION_FAILED",
+  "items": null,
+  "request_id": true,
+  "www_auth": null,
+  "ctype": "application/json"
+ },
+ "/api/v1/skills?q=py": {
+  "status": 200,
+  "code": null,
+  "items": 3,
+  "request_id": true,
+  "www_auth": null,
+  "ctype": "application/json"
+ },
+ "/api/v1/companies": {
+  "status": 200,
+  "code": null,
+  "items": 20,
+  "request_id": true,
+  "www_auth": null,
+  "ctype": "application/json"
+ },
+ "/api/v1/companies?limit=2": {
+  "status": 200,
+  "code": null,
+  "items": 2,
+  "request_id": true,
+  "www_auth": null,
+  "ctype": "application/json"
+ },
+ "/api/v1/job-postings": {
+  "status": 200,
+  "code": null,
+  "items": 20,
+  "request_id": true,
+  "www_auth": null,
+  "ctype": "application/json"
+ },
+ "/api/v1/job-postings?limit=2": {
+  "status": 200,
+  "code": null,
+  "items": 2,
+  "request_id": true,
+  "www_auth": null,
+  "ctype": "application/json"
+ },
+ "/api/v1/consent-policies": {
+  "status": 200,
+  "code": null,
+  "items": null,
+  "request_id": true,
+  "www_auth": null,
+  "ctype": "application/json"
+ },
+ "/api/v1/market-trends": {
+  "status": 401,
+  "code": "UNAUTHENTICATED",
+  "items": null,
+  "request_id": true,
+  "www_auth": "Bearer",
+  "ctype": "application/json"
+ },
+ "/api/v1/auth/gate": {
+  "status": 401,
+  "code": "EDGE_AUTH_REQUIRED",
+  "items": null,
+  "request_id": true,
+  "www_auth": "Bearer",
+  "ctype": "application/json"
+ },
+ "/api/v1/auth/google/start": {
+  "status": 200,
+  "code": null,
+  "items": null,
+  "request_id": false,
+  "www_auth": null,
+  "ctype": "text/html; charset=utf-8"
+ },
+ "/api/v1/auth/google/pending": {
+  "status": 401,
+  "code": "GOOGLE_SIGNUP_EXPIRED",
+  "items": null,
+  "request_id": true,
+  "www_auth": "Bearer",
+  "ctype": "application/json"
+ },
+ "/api/v1/auth/google/signed-out": {
+  "status": 200,
+  "code": null,
+  "items": null,
+  "request_id": true,
+  "www_auth": null,
+  "ctype": "text/html; charset=utf-8"
+ },
+ "/api/jobs": {
+  "status": 503,
+  "code": null,
+  "items": null,
+  "request_id": true,
+  "www_auth": null,
+  "ctype": "application/json"
+ },
+ "/api/jobs/collected": {
+  "status": 503,
+  "code": null,
+  "items": null,
+  "request_id": true,
+  "www_auth": null,
+  "ctype": "application/json"
+ },
+ "/api/v1/me": {
+  "status": 401,
+  "code": "UNAUTHENTICATED",
+  "items": null,
+  "request_id": true,
+  "www_auth": "Bearer",
+  "ctype": "application/json"
+ },
+ "/api/v1/me/skills": {
+  "status": 401,
+  "code": "UNAUTHENTICATED",
+  "items": null,
+  "request_id": true,
+  "www_auth": "Bearer",
+  "ctype": "application/json"
+ },
+ "/api/v1/me/target-roles": {
+  "status": 401,
+  "code": "UNAUTHENTICATED",
+  "items": null,
+  "request_id": true,
+  "www_auth": "Bearer",
+  "ctype": "application/json"
+ },
+ "/api/v1/me/experiences": {
+  "status": 401,
+  "code": "UNAUTHENTICATED",
+  "items": null,
+  "request_id": true,
+  "www_auth": "Bearer",
+  "ctype": "application/json"
+ },
+ "/api/v1/me/projects": {
+  "status": 401,
+  "code": "UNAUTHENTICATED",
+  "items": null,
+  "request_id": true,
+  "www_auth": "Bearer",
+  "ctype": "application/json"
+ },
+ "/api/v1/me/bookmarks": {
+  "status": 401,
+  "code": "UNAUTHENTICATED",
+  "items": null,
+  "request_id": true,
+  "www_auth": "Bearer",
+  "ctype": "application/json"
+ },
+ "/api/v1/me/consents": {
+  "status": 401,
+  "code": "UNAUTHENTICATED",
+  "items": null,
+  "request_id": true,
+  "www_auth": "Bearer",
+  "ctype": "application/json"
+ },
+ "/api/v1/me/sessions": {
+  "status": 401,
+  "code": "UNAUTHENTICATED",
+  "items": null,
+  "request_id": true,
+  "www_auth": "Bearer",
+  "ctype": "application/json"
+ },
+ "/api/v1/me/permissions": {
+  "status": 401,
+  "code": "UNAUTHENTICATED",
+  "items": null,
+  "request_id": true,
+  "www_auth": "Bearer",
+  "ctype": "application/json"
+ },
+ "/api/v1/me/deletion-request": {
+  "status": 401,
+  "code": "UNAUTHENTICATED",
+  "items": null,
+  "request_id": true,
+  "www_auth": "Bearer",
+  "ctype": "application/json"
+ },
+ "/api/v1/documents": {
+  "status": 401,
+  "code": "UNAUTHENTICATED",
+  "items": null,
+  "request_id": true,
+  "www_auth": "Bearer",
+  "ctype": "application/json"
+ },
+ "/api/v1/recommendation-runs/latest": {
+  "status": 401,
+  "code": "UNAUTHENTICATED",
+  "items": null,
+  "request_id": true,
+  "www_auth": "Bearer",
+  "ctype": "application/json"
+ },
+ "/api/v1/admin/audit-events": {
+  "status": 401,
+  "code": "UNAUTHENTICATED",
+  "items": null,
+  "request_id": true,
+  "www_auth": "Bearer",
+  "ctype": "application/json"
+ },
+ "/api/v1/admin/ai-usage": {
+  "status": 401,
+  "code": "UNAUTHENTICATED",
+  "items": null,
+  "request_id": true,
+  "www_auth": "Bearer",
+  "ctype": "application/json"
+ },
+ "/api/v1/admin/crawler/jobs": {
+  "status": 401,
+  "code": "UNAUTHENTICATED",
+  "items": null,
+  "request_id": true,
+  "www_auth": "Bearer",
+  "ctype": "application/json"
+ },
+ "/api/v1/admin/crawler/keywords": {
+  "status": 401,
+  "code": "UNAUTHENTICATED",
+  "items": null,
+  "request_id": true,
+  "www_auth": "Bearer",
+  "ctype": "application/json"
+ },
+ "/api/v1/admin/crawler/runs": {
+  "status": 401,
+  "code": "UNAUTHENTICATED",
+  "items": null,
+  "request_id": true,
+  "www_auth": "Bearer",
+  "ctype": "application/json"
+ },
+ "/api/v1/admin/crawler/schedules": {
+  "status": 401,
+  "code": "UNAUTHENTICATED",
+  "items": null,
+  "request_id": true,
+  "www_auth": "Bearer",
+  "ctype": "application/json"
+ },
+ "/api/v1/admin/crawler/stats/keywords": {
+  "status": 401,
+  "code": "UNAUTHENTICATED",
+  "items": null,
+  "request_id": true,
+  "www_auth": "Bearer",
+  "ctype": "application/json"
+ },
+ "/api/v1/job-roles/00000000-0000-0000-0000-000000000000": {
+  "status": 404,
+  "code": "NOT_FOUND",
+  "items": null,
+  "request_id": true,
+  "www_auth": null,
+  "ctype": "application/json"
+ },
+ "/api/v1/job-postings/00000000-0000-0000-0000-000000000000": {
+  "status": 404,
+  "code": "NOT_FOUND",
+  "items": null,
+  "request_id": true,
+  "www_auth": null,
+  "ctype": "application/json"
+ },
+ "/api/v1/companies/00000000-0000-0000-0000-000000000000": {
+  "status": 404,
+  "code": "NOT_FOUND",
+  "items": null,
+  "request_id": true,
+  "www_auth": null,
+  "ctype": "application/json"
+ },
+ "/api/v1/job-postings?limit=0": {
+  "status": 422,
+  "code": "VALIDATION_FAILED",
+  "items": null,
+  "request_id": true,
+  "www_auth": null,
+  "ctype": "application/json"
+ },
+ "/api/v1/job-postings?limit=9999": {
+  "status": 422,
+  "code": "VALIDATION_FAILED",
+  "items": null,
+  "request_id": true,
+  "www_auth": null,
+  "ctype": "application/json"
+ },
+ "/api/v1/job-postings?cursor=not-a-cursor": {
+  "status": 400,
+  "code": "INVALID_CURSOR",
+  "items": null,
+  "request_id": true,
+  "www_auth": null,
+  "ctype": "application/json"
+ },
+ "/api/v1/job-roles?limit=abc": {
+  "status": 422,
+  "code": "VALIDATION_FAILED",
+  "items": null,
+  "request_id": true,
+  "www_auth": null,
+  "ctype": "application/json"
+ },
+ "/api/v1/skills?q=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx": {
+  "status": 422,
+  "code": "VALIDATION_FAILED",
+  "items": null,
+  "request_id": true,
+  "www_auth": null,
+  "ctype": "application/json"
+ },
+ "/": {
+  "status": 200,
+  "code": null,
+  "items": null,
+  "request_id": false,
+  "www_auth": null,
+  "ctype": "text/html"
+ },
+ "/job-roles": {
+  "status": 200,
+  "code": null,
+  "items": null,
+  "request_id": false,
+  "www_auth": null,
+  "ctype": "text/html"
+ },
+ "/job-postings": {
+  "status": 200,
+  "code": null,
+  "items": null,
+  "request_id": false,
+  "www_auth": null,
+  "ctype": "text/html"
+ },
+ "/login": {
+  "status": 200,
+  "code": null,
+  "items": null,
+  "request_id": false,
+  "www_auth": null,
+  "ctype": "text/html"
+ },
+ "/signup": {
+  "status": 200,
+  "code": null,
+  "items": null,
+  "request_id": false,
+  "www_auth": null,
+  "ctype": "text/html"
+ },
+ "/this-route-does-not-exist": {
+  "status": 200,
+  "code": null,
+  "items": null,
+  "request_id": false,
+  "www_auth": null,
+  "ctype": "text/html"
+ },
+ "/api/v1/notifications": {
+  "status": 404,
+  "code": "NOT_FOUND",
+  "items": null,
+  "request_id": true,
+  "www_auth": null,
+  "ctype": "application/json"
+ },
+ "/api/v1/me/notifications": {
+  "status": 404,
+  "code": "NOT_FOUND",
+  "items": null,
+  "request_id": true,
+  "www_auth": null,
+  "ctype": "application/json"
+ },
+ "/api/v1/me/applications": {
+  "status": 404,
+  "code": "NOT_FOUND",
+  "items": null,
+  "request_id": true,
+  "www_auth": null,
+  "ctype": "application/json"
+ },
+ "/api/v1/job-applications": {
+  "status": 404,
+  "code": "NOT_FOUND",
+  "items": null,
+  "request_id": true,
+  "www_auth": null,
+  "ctype": "application/json"
+ },
+ "/api/v1/organizations": {
+  "status": 404,
+  "code": "NOT_FOUND",
+  "items": null,
+  "request_id": true,
+  "www_auth": null,
+  "ctype": "application/json"
+ },
+ "/api/v1/me/organizations": {
+  "status": 404,
+  "code": "NOT_FOUND",
+  "items": null,
+  "request_id": true,
+  "www_auth": null,
+  "ctype": "application/json"
+ },
+ "/api/v1/company-postings": {
+  "status": 404,
+  "code": "NOT_FOUND",
+  "items": null,
+  "request_id": true,
+  "www_auth": null,
+  "ctype": "application/json"
+ },
+ "/api/v1/public-portfolios": {
+  "status": 404,
+  "code": "NOT_FOUND",
+  "items": null,
+  "request_id": true,
+  "www_auth": null,
+  "ctype": "application/json"
+ },
+ "/api/v1/me/data-exports": {
+  "status": 404,
+  "code": "NOT_FOUND",
+  "items": null,
+  "request_id": true,
+  "www_auth": null,
+  "ctype": "application/json"
+ },
+ "/api/v1/admin/moderation-cases": {
+  "status": 404,
+  "code": "NOT_FOUND",
+  "items": null,
+  "request_id": true,
+  "www_auth": null,
+  "ctype": "application/json"
+ },
+ "/api/v1/me/notification-preferences": {
+  "status": 404,
+  "code": "NOT_FOUND",
+  "items": null,
+  "request_id": true,
+  "www_auth": null,
+  "ctype": "application/json"
+ }
+}
