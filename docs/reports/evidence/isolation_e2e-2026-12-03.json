@@ -1,0 +1,140 @@
+[
+ {
+  "issue": 288,
+  "check": "each account sees only its own skills",
+  "result": "PASS",
+  "detail": "A=['57cdc6a6'] B=['12e9fc01']"
+ },
+ {
+  "issue": 288,
+  "check": "the rows are stored against separate user ids",
+  "result": "PASS",
+  "detail": "rows=[('21445089', 1), ('dfc83ac8', 1)]"
+ },
+ {
+  "issue": 288,
+  "check": "clearing one account's skills leaves the other's intact",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "issue": 289,
+  "check": "each account sees only its own target roles",
+  "result": "PASS",
+  "detail": "A=['9f5304f6'] B=['8c93659b']"
+ },
+ {
+  "issue": 289,
+  "check": "an unknown job role id is refused",
+  "result": "PASS",
+  "detail": "status=422"
+ },
+ {
+  "issue": 289,
+  "check": "the refused write left the stored target role intact",
+  "result": "PASS",
+  "detail": "n=1"
+ },
+ {
+  "issue": 290,
+  "check": "each account sees only its own experience",
+  "result": "FAIL",
+  "detail": ""
+ },
+ {
+  "issue": 290,
+  "check": "another account's experience cannot be patched",
+  "result": "PASS",
+  "detail": "status=404"
+ },
+ {
+  "issue": 290,
+  "check": "another account's experience cannot be deleted",
+  "result": "PASS",
+  "detail": "status=404"
+ },
+ {
+  "issue": 290,
+  "check": "the other account's row is unchanged and still owned by them",
+  "result": "PASS",
+  "detail": "row=('B직무', UUID('21445089-0993-4eaf-bb0e-5c88c22e5433'))"
+ },
+ {
+  "issue": 290,
+  "check": "another account's project cannot be deleted",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "issue": 290,
+  "check": "it is still stored for its owner",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "issue": 293,
+  "check": "each account sees only its own bookmarks",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "issue": 293,
+  "check": "removing a posting one does not own leaves the other's bookmark in place",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "issue": 293,
+  "check": "an empty bookmark list is an empty list, not an error",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "issue": 296,
+  "check": "each account sees only its own document list",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "issue": 296,
+  "check": "cross-account document read",
+  "result": "NOT_VERIFIED",
+  "detail": "no document can be created on this stack (POSIX 0700 storage root), so there is no foreign document id to try; the ownership refusal on a guessed id is covered in phase1_security_e2e.py (#313)"
+ },
+ {
+  "issue": 312,
+  "check": "anonymous cannot read /api/v1/me/skills",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "issue": 312,
+  "check": "anonymous cannot read /api/v1/me/target-roles",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "issue": 312,
+  "check": "anonymous cannot read /api/v1/me/experiences",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "issue": 312,
+  "check": "anonymous cannot read /api/v1/me/projects",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "issue": 312,
+  "check": "anonymous cannot read /api/v1/me/bookmarks",
+  "result": "PASS",
+  "detail": ""
+ },
+ {
+  "issue": 312,
+  "check": "anonymous cannot read /api/v1/documents",
+  "result": "PASS",
+  "detail": ""
+ }
+]
