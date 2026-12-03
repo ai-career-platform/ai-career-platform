@@ -57,6 +57,17 @@ def main():
     first, second = signed_in(A), signed_in(B)
     id_a, id_b = user_id(A), user_id(B)
 
+    # Re-runnable: clear only these two synthetic accounts' own-data rows, so a second run
+    # starts from the same state as the first. Nothing else in the database is touched.
+    for table, column in (('user_skills', 'user_id'), ('user_target_roles', 'user_id'),
+                          ('user_project_skills', None), ('user_projects', 'user_id'),
+                          ('user_experiences', 'user_id'), ('user_job_bookmarks', 'user_id')):
+        if column is None:
+            sql('DELETE FROM career.user_project_skills WHERE project_id IN'
+                ' (SELECT project_id FROM career.user_projects WHERE user_id = ANY(%s))', ([id_a, id_b],))
+            continue
+        sql(f'DELETE FROM career.{table} WHERE {column} = ANY(%s)', ([id_a, id_b],))
+
     skills = Client().get('/api/v1/skills?q=py', auth=False)['body']['items']
     roles = Client().get('/api/v1/job-roles?limit=2', auth=False)['body']['items']
     postings = Client().get('/api/v1/job-postings?limit=2', auth=False)['body']['items']
